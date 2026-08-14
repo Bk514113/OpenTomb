@@ -17,6 +17,24 @@ How to build (locally on macOS with CMake installed):
    lipo -info build/OpenTomb
 
 Notes / Known limitations
-- This environment does not have cmake installed, so the automated build here could not be executed. Run the steps above on an Apple Silicon mac with Xcode command-line tools and Homebrew-provided cmake available.
-- If dependencies (SDL2, OpenAL, libpng, zlib) are not found, install them via Homebrew: brew install sdl2 openal-soft libpng zlib freetype bullet
+- Initial attempt to run CMake here succeeded after downloading a portable CMake, but configuration failed due to missing dependencies on this host.
+
+Configuration error summary
+- CMake reported: Could NOT find SDL2 (missing: SDL2_LIBRARY SDL2_INCLUDE_DIR)
+- This environment lacks Homebrew; SDL2 and other dependencies (sdl2, openal, libpng, freetype, bullet) must be installed on the build machine.
+
+Recommended local steps (Apple Silicon Mac)
+1) Install prerequisites (Homebrew + Xcode CLT):
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   xcode-select --install
+2) Install libraries via Homebrew:
+   brew install cmake sdl2 openal-soft libpng zlib freetype bullet
+3) Configure & build:
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+   cmake --build build --config Release
+4) Verify artifact architecture:
+   file build/OpenTomb
+   lipo -info build/OpenTomb
+
+If Homebrew cannot be used, obtain SDL2 frameworks from libsdl.org and point CMake to SDL2_LIBRARY and SDL2_INCLUDE_DIR via -DSDL2_LIBRARY=... -DSDL2_INCLUDE_DIR=...
 
