@@ -9,6 +9,27 @@ project(OpenTomb)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 
+# Option to build for Apple Silicon (arm64). Use this to force arm64 even when not on macOS.
+option(TARGET_APPLE_SILICON "Build for Apple Silicon (arm64)" OFF)
+
+# macOS-specific defaults: set a sensible deployment target if not provided.
+if(APPLE)
+    if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+        # Prefer a modern but widely available minimum; change if you need older macOS support.
+        set(CMAKE_OSX_DEPLOYMENT_TARGET "10.14" CACHE STRING "Minimum macOS deployment target")
+    endif()
+endif()
+
+# Configure architectures: prefer explicit option, otherwise set a default for native macOS builds.
+if(TARGET_APPLE_SILICON)
+    # Force arm64 when user requests it
+    set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Build architectures for macOS" FORCE)
+elseif(APPLE)
+    if(NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Build architectures for macOS")
+    endif()
+endif()
+
 option(FORCE_SYSTEM_FREETYPE "Use system-provided FreeType instead of internal library." OFF)
 option(FORCE_SYSTEM_BULLET   "Use system-provided BULLET instead of internal library."   OFF)
 
